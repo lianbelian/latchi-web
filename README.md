@@ -63,4 +63,4 @@ Kesimpulan: untuk mencoba tanpa kartu kredit, pakai Render dengan `render.yaml` 
 
 Source ada di https://github.com/lianbelian/lattis-web (branch `main`).
 
-Roadmap yang belum selesai: autentikasi room, jembatan agen/ADB untuk kontrol OS Android, dan deploy ke host Node gratis.
+Roadmap yang belum selesai: autentikasi room, jembatan agen/ADB untuk kontrol OS Android, dan aktivasi service Render (file `render.yaml` sudah disiapkan; deploy akhir butuh akun Render).
