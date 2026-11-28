@@ -49,6 +49,7 @@
       stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
     }
     :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+    button:focus, input:focus, select:focus, a:focus { outline: 2px solid var(--brand); outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important; transition-duration: 0.01ms !important;
@@ -64,6 +65,7 @@
     }
     .side-logo {
       width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #111;
+      display: flex; align-items: center; justify-content: center;
       display: grid; place-items: center; font-weight: 700; font-size: 11px;
       text-decoration: none; box-shadow: 0 6px 14px rgba(0,0,0,.3);
     }
@@ -117,6 +119,7 @@
 
     main { flex: 1; padding: 0 40px 32px; }
     .hero {
+      display: block;
       display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
       gap: 48px; align-items: center; padding: 56px 0 40px;
     }
@@ -125,6 +128,7 @@
       color: var(--brand); font-weight: 600;
     }
     .hero h1 {
+      font-size: 2.25rem;
       font-size: clamp(2.25rem, 4.5vw, 3.4rem); line-height: 1.12;
       letter-spacing: -.035em; margin-top: 14px; max-width: 14ch;
     }
@@ -160,7 +164,7 @@
       letter-spacing: .1em; font-weight: 700; margin: 8px 0 14px; word-break: break-all;
     }
     .qr-wrap {
-      width: 180px; max-width: 100%; aspect-ratio: 1; border: 1px solid var(--line);
+      width: 180px; height: 180px; max-width: 100%; aspect-ratio: 1; border: 1px solid var(--line);
       border-radius: 12px; background: #fff; display: grid; place-items: center;
       padding: 10px; margin: 0 auto 14px;
     }
@@ -170,6 +174,7 @@
     .btn-row .btn { flex: 1; min-width: 120px; }
 
     .metrics {
+      display: block;
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
       margin: 8px 0 28px;
@@ -184,16 +189,18 @@
       display: block; margin-top: 8px; font-size: 1.75rem; line-height: 1.1;
       font-family: "Bricolage Grotesque", Inter, sans-serif; word-break: break-word;
     }
-    .control-grid { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(0, 1.1fr); gap: 24px; }
+    .control-grid { display: block; display: grid; grid-template-columns: minmax(320px, .9fr) minmax(0, 1.1fr); gap: 24px; }
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
     .panel-body { padding: 24px; }
     .panel h2 { font-size: 1.35rem; letter-spacing: -.02em; }
     .panel-sub { margin-top: 6px; color: var(--muted); font-size: .9rem; }
     .segmented {
+      display: flex;
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
       background: rgba(0,0,0,.28); border-radius: 10px; border: 1px solid var(--line);
     }
     .segmented button {
+      flex: 1 1 0;
       padding: 10px 12px; border: 0; border-radius: 8px; background: transparent;
       color: var(--muted); font-weight: 600;
     }
@@ -237,13 +244,13 @@
     .remote-banner small { display: block; font-weight: 400; opacity: .92; margin-top: 2px; }
     .viewer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
     .screen {
-      width: 100%; aspect-ratio: 16 / 10; background: #0b0b0d; border: 1px solid var(--line);
+      width: 100%; min-height: 260px; aspect-ratio: 16 / 10; background: #0b0b0d; border: 1px solid var(--line);
       border-radius: var(--radius-lg); overflow: hidden; display: grid; place-items: center;
     }
     .screen img { width: 100%; height: 100%; object-fit: contain; background: #000; }
     .screen-empty { text-align: center; padding: 24px; color: var(--muted); max-width: 34rem; }
     .screen-empty strong { display: block; color: #f8fafc; font-size: 1rem; margin-bottom: 6px; font-family: "Bricolage Grotesque", Inter, sans-serif; }
-    .meta-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .meta-grid { margin-top: 16px; display: block; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
     .meta { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.24); }
     .meta .k { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
     .meta .v { margin-top: 4px; font-weight: 600; font-size: .9375rem; word-break: break-word; }
@@ -409,7 +416,7 @@
                   </div>
                   <div id="scanArea" class="hidden stack">
                     <video id="scanVideo" autoplay playsinline muted></video>
-                    <p class="hint">Arahkan kamera ke QR room. Jika browser tidak mendukung scan, gunakan input kode.</p>
+                    <p class="hint">Arahkan kamera ke QR room. Scan otomatis bekerja di browser apa pun yang mengizinkan kamera; kalau gagal, ketik kode room.</p>
                     <button id="stopScanBtn" class="btn btn-secondary" type="button">Hentikan Scan</button>
                   </div>
                 </div>
@@ -419,6 +426,8 @@
                 <div id="deviceControls" class="hidden stack">
                   <button id="shareScreenBtn" class="btn btn-light" type="button">Bagikan Layar</button>
                   <button id="stopShareBtn" class="btn btn-secondary hidden" type="button">Hentikan Bagikan Layar</button>
+                  <button id="frameImageBtn" class="btn btn-secondary" type="button">Kirim Gambar ke Monitor</button>
+                  <input id="frameImageInput" class="hidden" type="file" accept="image/*" aria-label="Pilih gambar untuk dikirim ke monitor">
                   <button id="leaveBtn" class="btn btn-danger" type="button">Keluar Room</button>
                 </div>
 
@@ -476,92 +485,173 @@
     </div>
   </div>
 
+  <script src="/public/jsQR.js"></script>
   <script>
-    (() => {
-      document.querySelectorAll('[data-goto]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = document.getElementById(btn.dataset.goto);
-          if (!target) return;
-          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-          if (target.focus) target.setAttribute('tabindex', '-1'), target.focus({ preventScroll: true });
-        });
-      });
-      const trigger = (id) => document.getElementById(id)?.click();
-      document.getElementById('heroJoin')?.addEventListener('click', () => trigger('tabDevice'));
-      document.getElementById('headerCopy')?.addEventListener('click', () => trigger('copyLinkBtn'));
-      document.getElementById('sideShare')?.addEventListener('click', () => trigger('shareScreenBtn'));
-      document.getElementById('sideLeave')?.addEventListener('click', () => {
-        const btn = document.getElementById('leaveBtn');
-        const hostBtn = document.getElementById('closeRoomBtn');
+    (function () {
+      'use strict';
+      var byId = function (id) { return document.getElementById(id); };
+      var nodes = document.querySelectorAll('[data-goto]');
+      for (var i = 0; i < nodes.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var target = byId(btn.getAttribute('data-goto'));
+            if (!target) return;
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            try {
+              target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+            } catch (e) {
+              target.scrollIntoView(reduced ? false : true);
+            }
+            if (target.focus) {
+              target.setAttribute('tabindex', '-1');
+              try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+            }
+          });
+        })(nodes[i]);
+      }
+
+      function trigger(id) {
+        var el = byId(id);
+        if (el && el.click) el.click();
+      }
+      function listen(id, fn) {
+        var el = byId(id);
+        if (el) el.addEventListener('click', fn);
+      }
+      listen('heroJoin', function () { trigger('tabDevice'); });
+      listen('headerCopy', function () { trigger('copyLinkBtn'); });
+      listen('sideShare', function () { trigger('shareScreenBtn'); });
+      listen('sideLeave', function () {
+        var btn = byId('leaveBtn');
+        var hostBtn = byId('closeRoomBtn');
         if (btn && !btn.classList.contains('hidden')) btn.click();
         else if (hostBtn && !hostBtn.classList.contains('hidden')) hostBtn.click();
       });
 
-      const renderPeerList = () => {
-        const list = document.getElementById('peerList');
-        const select = document.getElementById('targetSelect');
+      function renderPeerList() {
+        var list = byId('peerList');
+        var select = byId('targetSelect');
         if (!list || !select) return;
-        const options = Array.from(select.options || []).filter((option) => option.value);
-        const signature = options.map((option) => `${option.value}:${option.textContent}`).join('|');
-        if (list.dataset.signature === signature) return;
-        list.dataset.signature = signature;
+        var raw = select.options || [];
+        var options = [];
+        var parts = [];
+        var i;
+        for (i = 0; i < raw.length; i++) {
+          if (raw[i].value) {
+            options.push(raw[i]);
+            parts.push(raw[i].value + ':' + raw[i].textContent);
+          }
+        }
+        var signature = parts.join('|');
+        if (list.getAttribute('data-signature') === signature) return;
+        list.setAttribute('data-signature', signature);
         list.innerHTML = '';
-        for (const option of options) {
-          const remote = option.textContent.includes('remote aktif');
-          const row = document.createElement('div');
+        for (i = 0; i < options.length; i++) {
+          var text = options[i].textContent;
+          var remote = text.indexOf('remote aktif') !== -1;
+          var row = document.createElement('div');
           row.className = 'peer-row';
-          row.innerHTML = `
-            <span class="who">
-              <span class="peer-thumb" aria-hidden="true">
-                <svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg>
-              </span>
-              <span>
-                <span class="peer-name">${option.textContent.replace(' — remote aktif', '')}</span>
-                <span class="peer-state ${remote ? 'is-on' : ''}">${remote ? 'Remote aktif' : 'Standby'}</span>
-              </span>
-            </span>`;
+          var who = document.createElement('span');
+          who.className = 'who';
+          var thumb = document.createElement('span');
+          thumb.className = 'peer-thumb';
+          thumb.setAttribute('aria-hidden', 'true');
+          thumb.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg>';
+          var texts = document.createElement('span');
+          var name = document.createElement('span');
+          name.className = 'peer-name';
+          name.textContent = text.replace(' — remote aktif', '');
+          var state = document.createElement('span');
+          state.className = 'peer-state' + (remote ? ' is-on' : '');
+          state.textContent = remote ? 'Remote aktif' : 'Standby';
+          texts.appendChild(name);
+          texts.appendChild(state);
+          who.appendChild(thumb);
+          who.appendChild(texts);
+          row.appendChild(who);
           list.appendChild(row);
         }
-      };
+      }
 
-      const syncMetrics = () => {
-        const set = (id, value) => {
-          const el = document.getElementById(id);
-          if (el && el.textContent !== value) el.textContent = value;
-        };
+      function textOf(id, fallback) {
+        var el = byId(id);
+        return el && el.textContent ? el.textContent : fallback;
+      }
+      function setText(id, value) {
+        var el = byId(id);
+        if (el && el.textContent !== value) el.textContent = value;
+      }
+      function syncMetrics() {
         renderPeerList();
-        set('statRoom', document.getElementById('metaRoom')?.textContent || '-');
-        set('statPeers', String(document.getElementById('peerList')?.children.length || 0));
-        set('statRemote', document.getElementById('metaRemote')?.textContent || 'Tidak aktif');
-        set('statConn', document.getElementById('connText')?.textContent || 'Belum terhubung');
-      };
-      const observer = new MutationObserver(syncMetrics);
-      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        setText('statRoom', textOf('metaRoom', '-'));
+        var list = byId('peerList');
+        setText('statPeers', String(list ? list.children.length : 0));
+        setText('statRemote', textOf('metaRemote', 'Tidak aktif'));
+        setText('statConn', textOf('connText', 'Belum terhubung'));
+      }
+      if (window.MutationObserver) {
+        var observer = new MutationObserver(syncMetrics);
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      } else {
+        window.setInterval(syncMetrics, 500);
+      }
       syncMetrics();
     })();
   </script>
 
   <script>
-    (() => {
+    (function () {
       'use strict';
 
-      const $ = (id) => document.getElementById(id);
-      const state = {
+      if (!Object.assign) {
+        Object.assign = function (target) {
+          for (var i = 1; i < arguments.length; i++) {
+            var src = arguments[i];
+            if (!src) continue;
+            for (var key in src) {
+              if (Object.prototype.hasOwnProperty.call(src, key)) target[key] = src[key];
+            }
+          }
+          return target;
+        };
+      }
+      if (!String.prototype.startsWith) {
+        String.prototype.startsWith = function (s) { return this.indexOf(s) === 0; };
+      }
+      if (!String.prototype.includes) {
+        String.prototype.includes = function (s) { return this.indexOf(s) !== -1; };
+      }
+      if (!Array.from) {
+        Array.from = function (list) {
+          var out = [];
+          for (var i = 0; i < list.length; i++) out.push(list[i]);
+          return out;
+        };
+      }
+      if (typeof Uint8ClampedArray !== 'undefined' && !Uint8ClampedArray.from) {
+        Uint8ClampedArray.from = function (list) {
+          var out = new Uint8ClampedArray(list.length);
+          for (var i = 0; i < list.length; i++) out[i] = list[i];
+          return out;
+        };
+      }
+
+      var $ = function (id) { return document.getElementById(id); };
+      var state = {
         ws: null,
         id: null,
         role: null,
         room: null,
-        peers: [],
         targetId: null,
         remoteActive: false,
         shareStream: null,
         shareTimer: null,
         scanStream: null,
         scanTimer: null,
+        detector: null,
       };
 
-      const ui = {
+      var ui = {
         connDot: $('connDot'), connText: $('connText'), remoteBanner: $('remoteBanner'),
         leaveFromBanner: $('leaveFromBanner'), tabHost: $('tabHost'), tabDevice: $('tabDevice'),
         panelHost: $('panelHost'), panelDevice: $('panelDevice'), createRoomBtn: $('createRoomBtn'),
@@ -570,6 +660,7 @@
         joinBtn: $('joinBtn'), scanBtn: $('scanBtn'), stopScanBtn: $('stopScanBtn'), scanArea: $('scanArea'),
         scanVideo: $('scanVideo'), notice: $('notice'), deviceControls: $('deviceControls'),
         hostControls: $('hostControls'), shareScreenBtn: $('shareScreenBtn'), stopShareBtn: $('stopShareBtn'),
+        frameImageBtn: $('frameImageBtn'), frameImageInput: $('frameImageInput'),
         leaveBtn: $('leaveBtn'), targetSelect: $('targetSelect'), remoteOnBtn: $('remoteOnBtn'),
         remoteOffBtn: $('remoteOffBtn'), closeRoomBtn: $('closeRoomBtn'), screenEmpty: $('screenEmpty'),
         remoteFrame: $('remoteFrame'), metaRole: $('metaRole'), metaRoom: $('metaRoom'),
@@ -577,67 +668,94 @@
       };
 
       function log(text) {
-        const p = document.createElement('p');
-        const time = new Date().toLocaleTimeString('id-ID', { hour12: false });
-        p.textContent = `[${time}] ${text}`;
-        ui.logBody.prepend(p);
+        var p = document.createElement('p');
+        var time;
+        try { time = new Date().toLocaleTimeString('id-ID', { hour12: false }); }
+        catch (e) { time = new Date().toLocaleTimeString(); }
+        p.textContent = '[' + time + '] ' + text;
+        if (ui.logBody.firstChild) ui.logBody.insertBefore(p, ui.logBody.firstChild);
+        else ui.logBody.appendChild(p);
       }
 
       function setNotice(text, kind) {
         ui.notice.textContent = text;
-        ui.notice.className = `notice notice-${kind || 'info'}`;
+        ui.notice.className = 'notice notice-' + (kind || 'info');
       }
 
       function setConnection(ok, text) {
-        ui.connDot.className = `dot ${ok ? 'ok' : ''}`;
+        ui.connDot.className = 'dot ' + (ok ? 'ok' : '');
         ui.connText.textContent = text;
       }
 
+      function setClass(el, cls, on) {
+        if (!el) return;
+        if (on) el.classList.add(cls);
+        else el.classList.remove(cls);
+      }
+
       function roomLink(code) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('room', code);
-        return url.toString();
+        var base = window.location.href;
+        var hash = '';
+        var h = base.indexOf('#');
+        if (h !== -1) { hash = base.substring(h); base = base.substring(0, h); }
+        var q = base.indexOf('?');
+        if (q !== -1) base = base.substring(0, q);
+        return base + '?room=' + encodeURIComponent(code) + hash;
       }
 
       function qrUrl(text) {
-        const enc = encodeURIComponent(text);
-        return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${enc}`;
+        return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=' + encodeURIComponent(text);
+      }
+
+      function roomQuery() {
+        var m = String(window.location.search || '').match(/[?&]room=([^&#]*)/);
+        if (!m) return '';
+        try { return decodeURIComponent(m[1]).toUpperCase(); }
+        catch (e) { return String(m[1]).toUpperCase(); }
       }
 
       function updateMeta() {
         ui.metaRole.textContent = state.role === 'host' ? 'Pemilik room' : state.role === 'device' ? 'Perangkat' : '-';
         ui.metaRoom.textContent = state.room ? state.room.code : '-';
         ui.metaRemote.textContent = state.remoteActive ? 'Aktif' : 'Tidak aktif';
-        ui.remoteBanner.classList.toggle('active', state.role === 'device' && state.remoteActive);
+        setClass(ui.remoteBanner, 'active', state.role === 'device' && state.remoteActive);
       }
 
       function setTab(tab) {
-        const host = tab === 'host';
+        var host = tab === 'host';
         ui.tabHost.setAttribute('aria-selected', String(host));
         ui.tabDevice.setAttribute('aria-selected', String(!host));
-        ui.panelHost.classList.toggle('hidden', !host);
-        ui.panelDevice.classList.toggle('hidden', host);
+        setClass(ui.panelHost, 'hidden', !host);
+        setClass(ui.panelDevice, 'hidden', host);
       }
 
       function renderTargets() {
-        const devices = (state.room?.peers || []).filter((p) => p.role !== 'host');
+        var all = (state.room && state.room.peers) || [];
+        var devices = [];
+        var i;
+        for (i = 0; i < all.length; i++) {
+          if (all[i].role !== 'host') devices.push(all[i]);
+        }
         ui.targetSelect.innerHTML = '';
         if (devices.length === 0) {
-          const opt = document.createElement('option');
-          opt.value = '';
-          opt.textContent = 'Belum ada perangkat';
-          ui.targetSelect.appendChild(opt);
+          var empty = document.createElement('option');
+          empty.value = '';
+          empty.textContent = 'Belum ada perangkat';
+          ui.targetSelect.appendChild(empty);
           ui.targetSelect.disabled = true;
           return;
         }
         ui.targetSelect.disabled = false;
-        for (const peer of devices) {
-          const opt = document.createElement('option');
+        var found = false;
+        for (i = 0; i < devices.length; i++) {
+          var peer = devices[i];
+          if (peer.id === state.targetId) found = true;
+          var opt = document.createElement('option');
           opt.value = peer.id;
-          opt.textContent = `${peer.id.slice(0, 8)}${peer.remote ? ' — remote aktif' : ''}`;
+          opt.textContent = String(peer.id).slice(0, 8) + (peer.remote ? ' — remote aktif' : '');
           ui.targetSelect.appendChild(opt);
         }
-        if (!devices.some((p) => p.id === state.targetId)) state.targetId = devices[0].id;
+        if (!found) state.targetId = devices[0].id;
         ui.targetSelect.value = state.targetId;
       }
 
@@ -674,83 +792,98 @@
       }
 
       function connect() {
-        const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-        const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+        if (!window.WebSocket) {
+          setConnection(false, 'WebSocket tidak tersedia');
+          setNotice('Browser ini tidak mendukung WebSocket. Buka dengan browser modern.', 'warn');
+          return;
+        }
+        var proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        var ws = new WebSocket(proto + '://' + window.location.host + '/ws');
         state.ws = ws;
 
-        ws.addEventListener('open', () => {
+        ws.onopen = function () {
           setConnection(true, 'Terhubung ke server');
           log('Koneksi WebSocket terbuka.');
-          const room = new URL(window.location.href).searchParams.get('room');
+          var room = roomQuery();
           if (room) {
-            ui.joinCodeInput.value = room.toUpperCase();
+            ui.joinCodeInput.value = room;
             setTab('device');
             setNotice('Kode room terdeteksi dari link. Tekan Masuk Room.', 'info');
           }
-        });
+        };
 
-        ws.addEventListener('close', () => {
+        ws.onclose = function () {
           setConnection(false, 'Terputus');
           setNotice('Koneksi server terputus. Muat ulang halaman untuk mencoba lagi.', 'warn');
           log('Koneksi WebSocket tertutup.');
-        });
+        };
 
-        ws.addEventListener('message', (event) => {
-          let msg;
-          try { msg = JSON.parse(event.data); } catch { return; }
+        ws.onmessage = function (event) {
+          var msg;
+          try { msg = JSON.parse(event.data); }
+          catch (e) { return; }
           handleMessage(msg);
-        });
+        };
       }
 
       function send(payload) {
-        if (state.ws && state.ws.readyState === WebSocket.OPEN) {
-          state.ws.send(JSON.stringify(payload));
-        }
+        if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify(payload));
       }
 
       function handleMessage(msg) {
         switch (msg.type) {
           case 'welcome':
             state.id = msg.id;
-            log(`ID klien: ${msg.id.slice(0, 8)}`);
+            log('ID klien: ' + String(msg.id).slice(0, 8));
             break;
           case 'created':
             state.role = 'host';
-            applyRoom({ code: msg.code, hostId: msg.hostId, peers: msg.peers });
-            setNotice(`Room ${msg.code} dibuat. Bagikan QR atau kode ke perangkat.`, 'ok');
-            log(`Room dibuat: ${msg.code}`);
+            applyRoom({ code: msg.code, hostId: msg.hostId, peers: msg.peers || [] });
+            setNotice('Room ' + msg.code + ' dibuat. Bagikan QR atau kode ke perangkat.', 'ok');
+            log('Room dibuat: ' + msg.code);
             break;
           case 'joined':
             state.role = state.role || 'device';
-            applyRoom({ code: msg.code, hostId: msg.hostId, peers: msg.peers });
-            setNotice(`Berhasil masuk room ${msg.code}.`, 'ok');
-            log(`Masuk room: ${msg.code}`);
+            applyRoom({ code: msg.code, hostId: msg.hostId, peers: msg.peers || [] });
+            setNotice('Berhasil masuk room ' + msg.code + '.', 'ok');
+            log('Masuk room: ' + msg.code);
             break;
           case 'peer-joined':
             if (state.room) {
-              const peers = (state.room.peers || []).filter((p) => p.id !== msg.peer.id);
-              peers.push({ ...msg.peer, remote: false });
+              var peers = [];
+              var old = state.room.peers || [];
+              for (var i = 0; i < old.length; i++) {
+                if (old[i].id !== msg.peer.id) peers.push(old[i]);
+              }
+              peers.push(Object.assign({}, msg.peer, { remote: false }));
               state.room.peers = peers;
               renderTargets();
-              setNotice(`Perangkat masuk: ${msg.peer.id.slice(0, 8)}.`, 'info');
-              log(`Peer masuk: ${msg.peer.id.slice(0, 8)} (${msg.peer.role})`);
+              setNotice('Perangkat masuk: ' + String(msg.peer.id).slice(0, 8) + '.', 'info');
+              log('Peer masuk: ' + String(msg.peer.id).slice(0, 8) + ' (' + msg.peer.role + ')');
             }
             break;
           case 'peer-left':
             if (state.room) {
-              state.room.peers = (state.room.peers || []).filter((p) => p.id !== msg.id);
+              var kept = [];
+              var list = state.room.peers || [];
+              for (var j = 0; j < list.length; j++) {
+                if (list[j].id !== msg.id) kept.push(list[j]);
+              }
+              state.room.peers = kept;
               if (msg.id === state.targetId) state.targetId = null;
               renderTargets();
               setNotice('Salah satu perangkat keluar dari room.', 'warn');
-              log(`Peer keluar: ${msg.id.slice(0, 8)}`);
+              log('Peer keluar: ' + String(msg.id).slice(0, 8));
             }
             break;
           case 'remote-updated':
             if (state.room) {
-              const peer = (state.room.peers || []).find((p) => p.id === msg.id);
-              if (peer) peer.remote = msg.active;
+              var all = state.room.peers || [];
+              for (var k = 0; k < all.length; k++) {
+                if (all[k].id === msg.id) all[k].remote = msg.active;
+              }
               renderTargets();
-              log(`Status remote ${msg.id.slice(0, 8)}: ${msg.active ? 'aktif' : 'mati'}`);
+              log('Status remote ' + String(msg.id).slice(0, 8) + ': ' + (msg.active ? 'aktif' : 'mati'));
             }
             break;
           case 'relay':
@@ -763,14 +896,14 @@
             break;
           case 'error':
             setNotice(msg.message || 'Terjadi kesalahan.', 'warn');
-            log(`Error: ${msg.message || 'tidak diketahui'}`);
+            log('Error: ' + (msg.message || 'tidak diketahui'));
             break;
         }
       }
 
       function handleRelay(msg) {
         if (msg.kind === 'remote-state' && state.role === 'device') {
-          state.remoteActive = Boolean(msg.data?.active);
+          state.remoteActive = Boolean(msg.data && msg.data.active);
           updateMeta();
           setNotice(
             state.remoteActive ? 'Pemilik room mengaktifkan remote. HP Anda sedang di-remote dan dikontrol.' : 'Remote dimatikan oleh pemilik room.',
@@ -779,7 +912,7 @@
           log(state.remoteActive ? 'Remote diaktifkan oleh host.' : 'Remote dimatikan oleh host.');
         }
         if (msg.kind === 'frame' && state.role === 'host') {
-          if (typeof msg.data === 'string' && msg.data.startsWith('data:image/')) {
+          if (typeof msg.data === 'string' && msg.data.indexOf('data:image/') === 0) {
             ui.remoteFrame.src = msg.data;
             ui.remoteFrame.classList.remove('hidden');
             ui.screenEmpty.classList.add('hidden');
@@ -787,20 +920,20 @@
         }
       }
 
-      async function createRoom() {
+      function createRoom() {
         state.role = 'host';
         send({ type: 'create' });
       }
 
-      async function joinRoom() {
-        const code = ui.joinCodeInput.value.trim().toUpperCase();
+      function joinRoom() {
+        var code = String(ui.joinCodeInput.value || '').replace(/^\s+|\s+$/g, '').toUpperCase();
         if (!code) {
           setNotice('Masukkan kode room terlebih dahulu.', 'warn');
           ui.joinCodeInput.focus();
           return;
         }
         state.role = 'device';
-        send({ type: 'join', code, role: 'device' });
+        send({ type: 'join', code: code, role: 'device' });
       }
 
       function leaveRoom() {
@@ -808,116 +941,185 @@
         clearRoom();
       }
 
-      async function startShare() {
-        if (!navigator.mediaDevices?.getDisplayMedia) {
-          setNotice('Browser ini tidak mendukung berbagi layar. Gunakan Chrome/Edge terbaru.', 'warn');
+      function startFrameLoop(video) {
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var sendFrame = function () {
+          if (!state.shareStream || !ctx) return;
+          var w = video.videoWidth || 1280;
+          var h = video.videoHeight || 720;
+          var scale = Math.min(1, 960 / w);
+          canvas.width = Math.round(w * scale);
+          canvas.height = Math.round(h * scale);
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          send({ type: 'frame', data: canvas.toDataURL('image/jpeg', 0.55) });
+        };
+        sendFrame();
+        state.shareTimer = window.setInterval(sendFrame, 700);
+      }
+
+      function startShare() {
+        var md = navigator.mediaDevices;
+        if (!md || !md.getDisplayMedia) {
+          setNotice('Berbagi layar tidak tersedia di browser ini. Tetap bisa masuk room, atau pakai "Kirim Gambar ke Monitor".', 'warn');
           return;
         }
         try {
-          const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-          state.shareStream = stream;
-          ui.shareScreenBtn.classList.add('hidden');
-          ui.stopShareBtn.classList.remove('hidden');
-          setNotice('Berbagi layar aktif. Pemilik room dapat melihat tampilan Anda.', 'ok');
-          log('Berbagi layar dimulai.');
-
-          const track = stream.getVideoTracks()[0];
-          track.addEventListener('ended', stopShare);
-
-          const video = document.createElement('video');
-          video.srcObject = stream;
-          video.muted = true;
-          await video.play();
-
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          const sendFrame = () => {
-            if (!state.shareStream || !ctx) return;
-            const w = video.videoWidth || 1280;
-            const h = video.videoHeight || 720;
-            const maxW = 960;
-            const scale = Math.min(1, maxW / w);
-            canvas.width = Math.round(w * scale);
-            canvas.height = Math.round(h * scale);
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const data = canvas.toDataURL('image/jpeg', 0.55);
-            send({ type: 'frame', data });
-          };
-          sendFrame();
-          state.shareTimer = window.setInterval(sendFrame, 700);
+          var result = md.getDisplayMedia({ video: true, audio: false });
+          if (!result || !result.then) {
+            setNotice('Berbagi layar tidak dapat dimulai di browser ini. Pakai "Kirim Gambar ke Monitor".', 'warn');
+            return;
+          }
+          result.then(function (stream) {
+            state.shareStream = stream;
+            ui.shareScreenBtn.classList.add('hidden');
+            ui.stopShareBtn.classList.remove('hidden');
+            setNotice('Berbagi layar aktif. Pemilik room dapat melihat tampilan Anda.', 'ok');
+            log('Berbagi layar dimulai.');
+            var tracks = stream.getVideoTracks();
+            if (tracks.length && tracks[0].addEventListener) tracks[0].addEventListener('ended', stopShare);
+            var video = document.createElement('video');
+            video.srcObject = stream;
+            video.muted = true;
+            var playing = video.play();
+            if (playing && playing.then) playing.then(function () { startFrameLoop(video); }, function () { startFrameLoop(video); });
+            else startFrameLoop(video);
+          }, function (err) {
+            setNotice('Berbagi layar dibatalkan atau tidak diizinkan.', 'warn');
+            log('Gagal berbagi layar: ' + ((err && err.message) || err));
+          });
         } catch (err) {
-          setNotice('Berbagi layar dibatalkan atau tidak diizinkan.', 'warn');
-          log(`Gagal berbagi layar: ${err?.message || err}`);
+          setNotice('Berbagi layar tidak dapat dimulai. Pakai "Kirim Gambar ke Monitor".', 'warn');
+          log('Gagal berbagi layar: ' + ((err && err.message) || err));
         }
       }
 
       function stopShare() {
         if (state.shareTimer) { clearInterval(state.shareTimer); state.shareTimer = null; }
         if (state.shareStream) {
-          state.shareStream.getTracks().forEach((t) => t.stop());
+          var tracks = state.shareStream.getTracks();
+          for (var i = 0; i < tracks.length; i++) tracks[i].stop();
           state.shareStream = null;
         }
         ui.shareScreenBtn.classList.remove('hidden');
         ui.stopShareBtn.classList.add('hidden');
       }
 
-      async function startScan() {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          setNotice('Kamera tidak tersedia di browser ini. Gunakan input kode.', 'warn');
+      function sendFrameFile(file) {
+        if (!file || String(file.type || '').indexOf('image/') !== 0) {
+          setNotice('Pilih file gambar terlebih dahulu.', 'warn');
+          return;
+        }
+        if (!window.FileReader) {
+          setNotice('Browser ini tidak bisa membaca gambar. Gunakan berbagi layar jika tersedia.', 'warn');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement('canvas');
+            var w = img.width || 1280;
+            var h = img.height || 720;
+            var scale = Math.min(1, 960 / w);
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            send({ type: 'frame', data: canvas.toDataURL('image/jpeg', 0.55) });
+            setNotice('Gambar dikirim ke monitor.', 'ok');
+            log('Gambar dikirim ke monitor.');
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function codeFromScan(raw) {
+        var text = String(raw || '');
+        var m = text.match(/[?&]room=([^&#]*)/);
+        if (m) {
+          try { return decodeURIComponent(m[1]).toUpperCase(); }
+          catch (e) { return String(m[1]).toUpperCase(); }
+        }
+        var short = text.toUpperCase().match(/[A-HJ-NP-Z2-9]{6}/);
+        return short ? short[0] : '';
+      }
+
+      function onCodes(codes) {
+        if (!codes || !codes.length) return;
+        var code = codeFromScan(codes[0].rawValue || codes[0].data || '');
+        if (!code) return;
+        ui.joinCodeInput.value = code;
+        setNotice('QR terbaca: ' + code + '.', 'ok');
+        stopScan();
+        joinRoom();
+      }
+
+      function scanTick() {
+        if (!state.scanStream) return;
+        try {
+          if (state.detector) {
+            var found = state.detector.detect(ui.scanVideo);
+            if (found && found.then) found.then(onCodes, function () {});
+            else onCodes(found);
+          } else if (window.jsQR) {
+            var vw = ui.scanVideo.videoWidth;
+            var vh = ui.scanVideo.videoHeight;
+            if (vw && vh) {
+              var canvas = document.createElement('canvas');
+              canvas.width = vw;
+              canvas.height = vh;
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(ui.scanVideo, 0, 0, vw, vh);
+              var image = ctx.getImageData(0, 0, vw, vh);
+              var result = window.jsQR(image.data, vw, vh);
+              if (result && result.data) onCodes([{ rawValue: result.data }]);
+            }
+          }
+        } catch (err) {}
+        state.scanTimer = window.setTimeout(scanTick, 500);
+      }
+
+      function startScan() {
+        var md = navigator.mediaDevices;
+        if (!md || !md.getUserMedia) {
+          setNotice('Kamera tidak tersedia di browser ini. Ketik kode room.', 'warn');
           return;
         }
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-          state.scanStream = stream;
-          ui.scanVideo.srcObject = stream;
-          ui.scanArea.classList.remove('hidden');
-          setNotice('Arahkan kamera ke QR room.', 'info');
-          log('Scan QR dimulai.');
-
-          if ('BarcodeDetector' in window) {
-            const detector = new BarcodeDetector({ formats: ['qr_code'] });
-            const tick = async () => {
-              if (!state.scanStream) return;
-              try {
-                const codes = await detector.detect(ui.scanVideo);
-                if (codes.length > 0) {
-                  const raw = codes[0].rawValue || '';
-                  const code = extractCode(raw);
-                  if (code) {
-                    ui.joinCodeInput.value = code;
-                    setNotice(`QR terbaca: ${code}.`, 'ok');
-                    stopScan();
-                    joinRoom();
-                    return;
-                  }
-                }
-              } catch {}
-              state.scanTimer = window.setTimeout(tick, 500);
-            };
-            tick();
-          } else {
-            setNotice('Scan QR otomatis tidak didukung browser ini. Gunakan input kode.', 'warn');
+          var result = md.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          if (!result || !result.then) {
+            setNotice('Kamera tidak dapat dibuka. Ketik kode room.', 'warn');
+            return;
           }
+          result.then(function (stream) {
+            state.scanStream = stream;
+            ui.scanVideo.srcObject = stream;
+            ui.scanArea.classList.remove('hidden');
+            state.detector = window.BarcodeDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+            if (!state.detector && !window.jsQR) {
+              setNotice('Scan otomatis tidak tersedia. Ketik kode room; preview kamera tetap terbuka.', 'warn');
+              return;
+            }
+            setNotice('Arahkan kamera ke QR room.', 'info');
+            log('Scan QR dimulai.');
+            scanTick();
+          }, function (err) {
+            setNotice('Tidak bisa mengakses kamera untuk scan QR. Ketik kode room.', 'warn');
+            log('Scan QR gagal: ' + ((err && err.message) || err));
+          });
         } catch (err) {
-          setNotice('Tidak bisa mengakses kamera untuk scan QR.', 'warn');
-          log(`Scan QR gagal: ${err?.message || err}`);
+          setNotice('Tidak bisa mengakses kamera untuk scan QR. Ketik kode room.', 'warn');
+          log('Scan QR gagal: ' + ((err && err.message) || err));
         }
-      }
-
-      function extractCode(raw) {
-        try {
-          const url = new URL(raw);
-          const c = url.searchParams.get('room');
-          if (c) return c.toUpperCase();
-        } catch {}
-        const m = String(raw).toUpperCase().match(/[A-HJ-NP-Z2-9]{6}/);
-        return m ? m[0] : '';
       }
 
       function stopScan() {
         if (state.scanTimer) { clearTimeout(state.scanTimer); state.scanTimer = null; }
         if (state.scanStream) {
-          state.scanStream.getTracks().forEach((t) => t.stop());
+          var tracks = state.scanStream.getTracks();
+          for (var i = 0; i < tracks.length; i++) tracks[i].stop();
           state.scanStream = null;
         }
         ui.scanVideo.srcObject = null;
@@ -925,39 +1127,67 @@
       }
 
       function setRemote(active) {
-        const to = ui.targetSelect.value;
+        var to = ui.targetSelect.value;
         if (!to) { setNotice('Pilih perangkat target dulu.', 'warn'); return; }
         state.targetId = to;
-        send({ type: 'remote-state', to, active: Boolean(active) });
+        send({ type: 'remote-state', to: to, active: Boolean(active) });
         setNotice(active ? 'Perintah remote aktif dikirim ke perangkat.' : 'Perintah remote dimatikan.', active ? 'ok' : 'info');
       }
 
-      async function copyText(text, okMsg) {
-        try { await navigator.clipboard.writeText(text); setNotice(okMsg, 'ok'); }
-        catch { setNotice('Gagal menyalin. Salin manual.', 'warn'); }
+      function legacyCopy(text, done) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); }
+        catch (e) {}
+        document.body.removeChild(area);
+        if (ok) done();
+        else setNotice('Gagal menyalin. Salin manual.', 'warn');
       }
 
-      ui.tabHost.addEventListener('click', () => setTab('host'));
-      ui.tabDevice.addEventListener('click', () => setTab('device'));
+      function copyText(text, okMsg) {
+        var done = function () { setNotice(okMsg, 'ok'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          var p = navigator.clipboard.writeText(text);
+          if (p && p.then) p.then(done, function () { legacyCopy(text, done); });
+          else legacyCopy(text, done);
+        } else {
+          legacyCopy(text, done);
+        }
+      }
+
+      ui.tabHost.addEventListener('click', function () { setTab('host'); });
+      ui.tabDevice.addEventListener('click', function () { setTab('device'); });
       ui.createRoomBtn.addEventListener('click', createRoom);
       ui.joinBtn.addEventListener('click', joinRoom);
       ui.leaveBtn.addEventListener('click', leaveRoom);
       ui.leaveFromBanner.addEventListener('click', leaveRoom);
       ui.shareScreenBtn.addEventListener('click', startShare);
       ui.stopShareBtn.addEventListener('click', stopShare);
+      ui.frameImageBtn.addEventListener('click', function () { ui.frameImageInput.click(); });
+      ui.frameImageInput.addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (file) sendFrameFile(file);
+      });
       ui.scanBtn.addEventListener('click', startScan);
       ui.stopScanBtn.addEventListener('click', stopScan);
-      ui.remoteOnBtn.addEventListener('click', () => setRemote(true));
-      ui.remoteOffBtn.addEventListener('click', () => setRemote(false));
-      ui.closeRoomBtn.addEventListener('click', () => { send({ type: 'leave' }); clearRoom(); setNotice('Room ditutup.', 'info'); });
-      ui.targetSelect.addEventListener('change', (e) => { state.targetId = e.target.value; });
-      ui.copyCodeBtn.addEventListener('click', () => state.room && copyText(state.room.code, 'Kode room disalin.'));
-      ui.copyLinkBtn.addEventListener('click', () => state.room && copyText(roomLink(state.room.code), 'Link room disalin.'));
-      ui.joinCodeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(); });
+      ui.remoteOnBtn.addEventListener('click', function () { setRemote(true); });
+      ui.remoteOffBtn.addEventListener('click', function () { setRemote(false); });
+      ui.closeRoomBtn.addEventListener('click', function () { send({ type: 'leave' }); clearRoom(); setNotice('Room ditutup.', 'info'); });
+      ui.targetSelect.addEventListener('change', function (e) { state.targetId = e.target.value; });
+      ui.copyCodeBtn.addEventListener('click', function () { if (state.room) copyText(state.room.code, 'Kode room disalin.'); });
+      ui.copyLinkBtn.addEventListener('click', function () { if (state.room) copyText(roomLink(state.room.code), 'Link room disalin.'); });
+      ui.joinCodeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.keyCode === 13) joinRoom(); });
 
       connect();
       log('Klien siap.');
     })();
   </script>
+
 </body>
 </html>

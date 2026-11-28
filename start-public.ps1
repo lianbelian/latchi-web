@@ -22,6 +22,7 @@ try {
   Write-Host 'Menunggu server lokal siap...'
   Start-Sleep -Seconds 2
   Write-Host 'Membuka tunnel HTTPS publik. Bagikan URL trycloudflare.com yang muncul ke HP/laptop/PC lain.'
+  Write-Host 'Link pendek aktif: https://clck.ru/3XJPmz — perbarui targetnya bila URL tunnel berubah.'
   & $cloudflared tunnel --no-autoupdate --url "http://localhost:$Port"
 }
 finally {

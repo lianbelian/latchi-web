@@ -1,22 +1,43 @@
 # LATCHI Web
 
-Web room session untuk monitor dan berbagi layar lewat browser. Pivot dari LATCHI desktop karena masalah koneksi perangkat.
+Web room session untuk monitor dan berbagi layar lewat browser. Aplikasi ini adalah kelanjutan dari LATCHI desktop karena masalah koneksi perangkat. Nama repo masih `lattis-web` (warisan), tetapi produk yang dijalankan adalah **LATCHI**.
+
+## Link publik
+
+- **Link pendek:** https://clck.ru/3XJPmz
+- URL tunnel aktif: https://logos-sessions-hook-calgary.trycloudflare.com
+- Cadangan ( redirect lain ): https://lh-static-website-interactive-web-ber58a9p2d.openbot.site
+
+Link pendek mengarah ke tunnel aktif. Tunnel quick Cloudflare bersifat sementara: alamat berubah setiap `start-public.ps1` dijalankan ulang dan mati saat proses dimatikan. Setelah tunnel berganti, perbarui target redirect di link pendek.
 
 ## Fitur yang ada
 
-- Buat room (pemilik) dan dapat kode room + QR.
-- Masuk room dengan kode atau scan QR (BarcodeDetector, jika didukung browser).
-- Perangkat membagikan layar lewat browser (`getDisplayMedia`).
-- Pemilik melihat tampilan layar perangkat di monitor.
+- Buat room (pemilik) dan dapat kode room 6 karakter + QR.
+- Masuk room dengan kode, link `?room=KODE`, atau scan QR.
+- Scan QR memakai `BarcodeDetector` bila ada, dengan fallback lokal `jsQR` (`public/jsQR.js`). Manual input kode selalu tersedia.
+- Perangkat bisa membagikan layar lewat `getDisplayMedia`.
+- Jika browser tidak mendukung berbagi layar, perangkat tetap bisa mengirim gambar ke monitor lewat tombol **Kirim Gambar ke Monitor**.
+- Pemilik melihat tampilan yang dibagikan di monitor.
 - Pemilik bisa aktifkan/matikan status remote; perangkat melihat notifikasi jelas: **"HP Anda sedang di-remote dan dikontrol"**.
+- Salin kode/link memakai Clipboard API dengan fallback `document.execCommand('copy')`.
 - Server WebSocket sederhana untuk signaling room.
+
+## Dukungan browser
+
+Tidak ada keharusan Chrome/Edge versi terbaru. Frontend ditulis dengan gaya JavaScript ES5 dan memakai fallback untuk API yang tidak tersedia:
+
+- Browser desktop/mobile modern (Chrome, Edge, Firefox, Safari, Samsung Internet, dll.) dapat memakai alur room penuh.
+- Browser lama tetap bisa membuka halaman, membuat/masuk room, menyalin kode, dan melihat status. Fitur yang bergantung pada API khusus akan menampilkan pesan dan alternatif, bukan error.
+- `getDisplayMedia`, kamera, `BarcodeDetector`, `navigator.clipboard`, dan `MutationObserver` dicek keberadaannya sebelum dipakai.
 
 ## Batasan jujur
 
 - Ini **bukan** remote kontrol OS Android penuh dari web. Browser web tidak bisa menyuntik input/touch ke sistem Android tanpa agen/aplikasi di perangkat.
-- Yang bekerja sekarang: room, QR/kode, join, notifikasi remote, berbagi layar/monitor.
-- Scan QR otomatis butuh browser dengan `BarcodeDetector`; kalau tidak ada, gunakan input kode.
+- Yang bekerja sekarang: room, QR/kode, join, notifikasi remote, berbagi layar/gambar ke monitor.
+- Berbagi layar `getDisplayMedia` tidak tersedia di semua browser; gunakan tombol kirim gambar sebagai alternatif.
+- Scan QR otomatis butuh kamera plus `BarcodeDetector` atau `jsQR`. Jika kamera dilarang atau tidak ada, ketik kode room.
 - QR image dibuat lewat layanan QR publik; untuk produksi/offline, ganti dengan generator lokal.
+- Room disimpan di memori proses. Restart/redeploy server menghilangkan room aktif.
 
 ## Jalankan lokal
 
@@ -30,17 +51,13 @@ Buka `http://localhost:3000` untuk akses di komputer yang sama.
 
 ## Akses dari HP, laptop, dan PC lain
 
-Server lokal (`localhost`) tidak bisa dibuka dari perangkat lain. Untuk mencoba dari mana saja tanpa akun/kartu kredit, jalankan tunnel HTTPS publik:
+`localhost` tidak bisa dibuka dari perangkat lain. Untuk mencoba dari mana saja tanpa akun/kartu kredit, jalankan tunnel HTTPS publik:
 
 ```powershell
 .\start-public.ps1
 ```
 
-Script itu menyalakan server Node dan Cloudflare Tunnel, lalu mencetak URL `https://<nama>.trycloudflare.com`. Bagikan URL tersebut ke HP/laptop/PC lain. QR yang dibuat di dalam aplikasi otomatis memakai URL publik itu, bukan `localhost`.
-
-URL publik aktif saat tunnel berjalan: `https://everyday-also-san-joyce.trycloudflare.com`
-
-Tunnel quick bawaan Cloudflare bersifat sementara: alamat berubah setiap dijalankan ulang dan berhenti saat script/proses dimatikan. Untuk alamat permanen, pakai Render seperti di bagian berikut.
+Script itu menyalakan server Node dan Cloudflare Tunnel, lalu mencetak URL `https://<nama>.trycloudflare.com`. QR dan tautan room di dalam aplikasi otomatis memakai URL aktif yang sedang dipakai browser, bukan `localhost`.
 
 ## Test
 
@@ -48,18 +65,21 @@ Tunnel quick bawaan Cloudflare bersifat sementara: alamat berubah setiap dijalan
 npm test
 ```
 
+Terakhir dijalankan: 7/7 lolos. Smoke test browser juga mencakup buat room, join via `?room=KODE`, deteksi QR fallback, dan notifikasi remote aktif.
+
 ## Deploy gratis (tanpa kartu kredit)
 
 Aplikasi ini **butuh server Node untuk WebSocket**, jadi GitHub Pages saja tidak cukup untuk room realtime.
 
 ### Render (paling cocok, gratis tanpa kartu kredit)
 
-1. Push repo ini ke GitHub (sudah ada di `https://github.com/lianbelian/lattis-web`).
+1. Push repo ini ke GitHub (saat ini `https://github.com/lianbelian/lattis-web`, branch `main`).
 2. Buka https://dashboard.render.com → **New → Web Service** → pilih repo `lattis-web`.
 3. Render akan membaca `render.yaml` yang sudah disediakan: plan `free`, build `npm install`, start `npm start`, Node 20.
-4. Deploy. URL publik akan diberikan Render; gunakan URL itu sebagai alamat room/QR.
+4. Deploy. URL publik akan diberikan Render; gunakan URL itu sebagai alamat room/QR dan perbarui link pendek.
 
 Fakta penting dari dokumentasi Render (https://render.com/docs/free), dicek 2026-11-28:
+
 - Free web service benar-benar gratis dan tidak meminta kartu kredit untuk mulai.
 - Service **spin down setelah 15 menit tanpa trafik**; bangun lagi dan memakan waktu sekitar 1 menit saat ada request atau koneksi WebSocket baru. Koneksi yang sedang aktif ikut terputus saat spin down.
 - Filesystem bersifat sementara. Room disimpan di memori proses, jadi room hilang saat restart/redeploy. Untuk demo ini masih sesuai karena room memang sesi sementara.
