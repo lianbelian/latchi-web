@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LATTI Web — Remote Android</title>
+  <link rel="stylesheet" href="https://unpkg.com/lucide-react@latest/dist/fonts/lucide-font.css">
+  <style>
+    :root {
+      --c-canvas: 7 11 20;
+      --c-surface: 16 26 44;
+      --c-line: 88 122 165;
+      --c-accent: 86 222 235;
+      --c-muted: 151 174 207;
+      --c-ink: 231 241 255;
+      --c-primary: #34d399;
+      --c-secondary: #6366f1;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--c-canvas);
+      color: var(--c-ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    .glass {
+      backdrop-filter: blur(8px) saturate(180%);
+      -webkit-backdrop-filter: blur(8px) saturate(180%);
+      background: rgba(16, 26, 44, 0.8);
+      border: 1px solid var(--c-line);
+      border-radius: 16px;
+    }
+    .nav-item { padding: 10px 12px; border-radius: 12px; transition: all 0.2s; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--c-ink); }
+    .qr-card { width: 200px; height: 200px; background: var(--c-surface); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+    .btn { padding: 8px 16px; border-radius: 8px; font-weight: 500; cursor: pointer; border: none; }
+    .btn-primary { background: var(--c-primary); color: #000; }
+    .btn-secondary { background: var(--c-secondary); color: white; }
+    .input { width: 100%; padding: 8px; border: 1px solid var(--c-line); border-radius: 8; background: var(--c-surface); color: var(--c-ink); }
+    .container { min-height: 100vh; display: flex; }
+    .panel { flex: 1; padding: 2rem; }
+    .status { padding: 8px 12px; border-radius: 6px; font-size: 0.875rem; }
+    .online { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+    .offline { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="flex items-center justify-between px-6 py-4 border-b border-border">
+      <h1 class="text-2xl font-bold">LATTI Web</h1>
+      <p class="text-sm text-muted">Remote Android via QR</p>
+    </header>
+    <main class="flex min-h-screen">
+      <!-- Left: Create/Join Room -->
+      <section class="panel w-1/2 bg-card border-r border-border">
+        <h2 class="text-xl font-bold mb-6">Buat / Masukkan Room</h2>
+        
+        <div class="mb-4">
+          <button class="btn btn-primary w-full mb-3" onclick="createRoom()">Buat Room Baru</button>
+          <button class="btn btn-secondary w-full mb-3" onclick="joinRoomPrompt()">Masukkan Kode Room</button>
+        </div>
+
+        <div id="room-status" class="status offline">Status: Menunggu...</div>
+        <div id="room-code" class="mt-4 font-mono text-lg" style="display:none;"></div>
+
+        <div class="mt-6">
+          <h3 class="font-medium mb-2">Instruksi</h3>
+          <ol class="text-sm text-muted space-y-1">
+            <li>Bagikan kode room ke orang yang ingin Anda remote</li>
+            <li>Orang tersebut scan QR di perangkat mereka</li>
+            <li>Setelah terhubung, layar mereka akan tampil di sini</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Right: QR Code & Remote View -->
+      <section class="panel w-1/2 bg-card border-l border-border">
+        <div id="qr-container" class="qr-card hidden">
+          <p class="text-sm text-muted mb-2">QR Code Anda</p>
+          <div id="qr-code"></div>
+        </div>
+        
+        <div id="remote-view" class="hidden mt-6">
+          <h3 class="font-medium mb-2">Layar Remote</h3>
+          <div id="remote-status" class="status offline">Menunggu koneksi...</div>
+          <p class="text-sm text-muted mt-2">Saat host membagikan layar, Anda akan melihat di sini.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- QR Code Library -->
+  <script src="https://unpkg.com/qr-code-styling@1.6.0/dist/qrcode.js"></script>
+  <script>
+    // Check for camera access and generate QR
+    let localStream = null;
+    
+    async function createRoom() {
+      // Request camera
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const code = generateRoomCode();
+        showRoomCode(code);
+        startStreamingToCode(localStream, code);
+        showStatus('online', 'Host mode - kamera aktif');
+      } catch (err) {
+        showStatus('offline', 'Gagal mengakses kamera: ' + err.message);
+      }
+    }
+    
+    function generateRoomCode() {
+      return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+    
+    function showRoomCode(code) {
+      document.getElementById('room-code').style.display = 'block';
+      document.getElementById('room-code').textContent = code;
+      document.getElementById('status').textContent = 'Kode: ' + code;
+    }
+    
+    function joinRoomPrompt() {
+      const code = prompt('Masukkan kode room:');
+      if (code) {
+        joinRoom(code);
+      }
+    }
+    
+    function joinRoom(code) {
+      // In a real implementation, this would connect to the host's signaling server
+      showStatus('online', 'Mengjoin room: ' + code);
+      document.getElementById('qr-container').classList.add('hidden');
+      document.getElementById('remote-view').classList.remove('hidden');
+    }
+    
+    function startStreamingToCode(stream, roomCode) {
+      // In a real implementation, we'd use WebRTC or a streaming service
+      // For now, just display the local video and show QR code
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.autoplay = true;
+      video.muted = true;
+      document.body.appendChild(video);
+      
+      // Generate and display QR code
+      const qrCode = new QRCode(document.getElementById('qr-code'), {
+        text: 'LATTI_ROOM:' + roomCode,
+        width: 128,
+        height: 128,
+        colorDark: '#34d399',
+        colorLight: '#fff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      
+      document.getElementById('qr-container').classList.remove('hidden');
+    }
+    
+    function joinRoom(code) {
+      // Show QR code for this room - in real app, this would be the host's QR
+      const qrCode = new QRCode(document.getElementById('qr-code'), {
+        text: 'LATTI_ROOM:' + roomCode,
+        width: 128,
+        height: 128,
+        colorDark: '#34d399',
+        colorLight: '#fff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      document.getElementById('qr-container').classList.remove('hidden');
+      document.getElementById('remote-view').classList.add('hidden');
+      showStatus('online', 'Menunggu host membagikan layar...');
+    }
+    
+    function showStatus(isOnline, message) {
+      const statusEl = document.getElementById('remote-status') || document.getElementById('status');
+      if (statusEl) {
+        statusEl.className = 'status ' + (isOnline ? 'online' : 'offline');
+        statusEl.textContent = message;
+      }
+    }
+    
+    // Initialize: show instructions on load
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('status').textContent = 'Klik "Buat Room Baru" untuk memulai';
+    });
+  </script>
+</body>
+</html>
