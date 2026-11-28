@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: lattis-web
+    name: latchi-web
     runtime: node
     plan: free
     buildCommand: npm install

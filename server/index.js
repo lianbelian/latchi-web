@@ -188,6 +188,6 @@ export function startServer(listenPort = port) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   startServer().then(() => {
-    console.log(`LATTI Web listening on http://localhost:${port}`);
+    console.log(`LATCHI Web listening on http://localhost:${port}`);
   });
 }

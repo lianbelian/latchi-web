@@ -3,292 +3,516 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LATTI Web — Room Remote</title>
+  <title>LATCHI Web — Room Remote</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --line: #e2e8f0;
-      --ink: #0f172a;
-      --muted: #475569;
-      --brand: #0f766e;
-      --brand-soft: #ccfbf1;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
+      color-scheme: dark;
+      --bg: #111114;
+      --panel: rgba(18, 18, 20, 0.78);
+      --line: rgba(255, 255, 255, 0.14);
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --soft: #94a3b8;
+      --brand: #5eead4;
+      --brand-deep: #0f766e;
+      --danger: #fca5a5;
+      --radius-sm: 6px;
       --radius-md: 8px;
-      --radius-lg: 12px;
-      --radius-xl: 16px;
-      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; min-height: 100%; }
     body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif;
       line-height: 1.5;
     }
-    h1, h2, h3, .display { font-family: "Bricolage Grotesque", Inter, system-ui, sans-serif; line-height: 1.15; margin: 0; }
+    h1, h2, h3, .display {
+      font-family: "Bricolage Grotesque", Inter, system-ui, sans-serif;
+      line-height: 1.15; margin: 0;
+    }
     p { margin: 0; }
-    button, input { font: inherit; }
+    button, input, select { font: inherit; }
     button { cursor: pointer; }
     a { color: var(--brand); }
     .sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
       overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
-    :focus-visible { outline: 3px solid rgba(15, 118, 110, 0.35); outline-offset: 2px; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon {
+      width: 20px; height: 20px; fill: none; stroke: currentColor;
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
 
-    .shell { max-width: 1180px; margin: 0 auto; padding: 24px; }
-    header {
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 64px; flex: 0 0 64px; background: #161616; border-right: 1px solid #383838;
+      display: flex; flex-direction: column; align-items: center; gap: 28px;
+      padding: 18px 0; position: sticky; top: 0; height: 100vh;
+    }
+    .side-logo {
+      width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #111;
+      display: grid; place-items: center; font-weight: 700; font-size: 11px;
+      text-decoration: none; box-shadow: 0 6px 14px rgba(0,0,0,.3);
+    }
+    .side-icons, .side-bottom {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .side-bottom { margin-top: auto; }
+    .side-btn {
+      width: 40px; height: 40px; border: 1px solid transparent; border-radius: 10px;
+      background: transparent; color: #e5e7eb; display: grid; place-items: center;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .side-btn:hover { background: #262626; color: #fff; }
+    .side-btn.is-active { background: #313131; color: #fff; border-color: #454545; }
+    .side-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .workspace {
+      flex: 1; min-width: 0; position: relative;
+      background: linear-gradient(120deg, #6f5a60 0%, #a5776c 34%, #c5702c 58%, #656363 100%);
+    }
+    .workspace::before {
+      content: ""; position: absolute; inset: 0; background: rgba(12, 12, 14, .54);
+      pointer-events: none;
+    }
+    .surface {
+      position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 16px 20px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: var(--radius-lg); box-shadow: var(--shadow);
+      padding: 24px 40px; border-bottom: 1px solid rgba(255,255,255,.12);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-mark {
-      width: 40px; height: 40px; border-radius: 10px; background: var(--brand);
-      color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px;
-      letter-spacing: 0.02em;
-    }
-    .brand-name { font-size: 1.2rem; font-weight: 700; }
-    .brand-sub { font-size: 0.875rem; color: var(--muted); }
+    .brand-name { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
+    .brand-sub { font-size: .8125rem; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
     .status-pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
-      border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--line);
-      font-size: 0.875rem; color: var(--muted);
+      border-radius: var(--radius-pill); background: rgba(0,0,0,.28);
+      border: 1px solid var(--line); font-size: .875rem; color: var(--muted);
     }
     .dot { width: 8px; height: 8px; border-radius: 999px; background: #94a3b8; flex: 0 0 auto; }
-    .dot.ok { background: #16a34a; }
-    .dot.warn { background: #d97706; }
+    .dot.ok { background: #34d399; }
+    .dot.warn { background: #fbbf24; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: var(--radius-md); border: 1px solid var(--line);
+      background: rgba(0,0,0,.24); color: var(--ink); display: grid; place-items: center;
+      transition: background-color 120ms ease;
+    }
+    .icon-btn:hover { background: rgba(0,0,0,.4); }
+    .icon-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-    main { margin-top: 24px; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 24px; }
-    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl);
-      box-shadow: var(--shadow);
+    main { flex: 1; padding: 0 40px 32px; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+      gap: 48px; align-items: center; padding: 56px 0 40px;
     }
-    .panel-body { padding: 24px; }
-    .stack { display: flex; flex-direction: column; gap: 16px; }
-    .muted { color: var(--muted); font-size: 0.9375rem; }
-    .label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
-    .input {
-      width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-md);
-      background: #fff; color: var(--ink);
+    .eyebrow {
+      text-transform: uppercase; letter-spacing: .14em; font-size: .75rem;
+      color: var(--brand); font-weight: 600;
     }
-    .input::placeholder { color: #64748b; }
+    .hero h1 {
+      font-size: clamp(2.25rem, 4.5vw, 3.4rem); line-height: 1.12;
+      letter-spacing: -.035em; margin-top: 14px; max-width: 14ch;
+    }
+    .hero-sub { margin-top: 18px; max-width: 52ch; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+    .hero-actions { display: flex; align-items: center; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 14px; border-radius: var(--radius-md); border: 1px solid transparent;
-      font-weight: 500; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      padding: 11px 16px; border-radius: var(--radius-md); border: 1px solid transparent;
+      font-weight: 600; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--brand); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: #0d6962; }
-    .btn-secondary { background: #fff; color: var(--ink); border-color: #cbd5e1; }
-    .btn-secondary:hover:not(:disabled) { background: var(--surface-alt); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-    .btn-danger:hover:not(:disabled) { background: #fecaca; }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-row .btn { flex: 1; }
-
-    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px; background: var(--surface-alt); border-radius: 10px; }
-    .segmented button {
-      padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 500;
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-light {
+      background: #fff; color: #111; border-color: #fff; min-width: 194px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.22);
     }
-    .segmented button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,.06); }
-
+    .btn-light:hover { background: #e8e8e8; border-color: #e8e8e8; }
+    .btn-secondary { background: rgba(255,255,255,.08); color: var(--ink); border-color: var(--line); }
+    .btn-secondary:hover { background: rgba(255,255,255,.16); }
+    .btn-danger { background: rgba(127,29,29,.55); color: #fecaca; border-color: rgba(248,113,113,.4); }
+    .btn-danger:hover { background: rgba(127,29,29,.8); }
+    .text-link {
+      border: 0; background: transparent; color: #fff; font-weight: 600; padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,.4);
+    }
+    .text-link:hover { border-color: #fff; }
+    .hero-side {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+    .hero-side .label { margin-bottom: 0; }
     .room-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2rem; font-weight: 700;
-      letter-spacing: 0.12em; color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2rem;
+      letter-spacing: .1em; font-weight: 700; margin: 8px 0 14px; word-break: break-all;
     }
     .qr-wrap {
-      width: 220px; max-width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius-lg);
-      background: #fff; display: grid; place-items: center; padding: 12px; margin: 0 auto;
+      width: 180px; max-width: 100%; aspect-ratio: 1; border: 1px solid var(--line);
+      border-radius: 12px; background: #fff; display: grid; place-items: center;
+      padding: 10px; margin: 0 auto 14px;
     }
-    .qr-wrap img, .qr-wrap canvas { width: 100%; height: 100%; object-fit: contain; }
-    .hint { font-size: 0.8125rem; color: var(--muted); }
+    .qr-wrap img:not([src]) { display: none; }
+    .hint { font-size: .8125rem; color: var(--muted); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; min-width: 120px; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      margin: 8px 0 28px;
+    }
+    .metric { padding: 22px 18px; border-right: 1px solid var(--line); min-width: 0; }
+    .metric:last-child { border-right: 0; }
+    .metric .k {
+      display: block; font-size: .75rem; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--muted);
+    }
+    .metric strong {
+      display: block; margin-top: 8px; font-size: 1.75rem; line-height: 1.1;
+      font-family: "Bricolage Grotesque", Inter, sans-serif; word-break: break-word;
+    }
+    .control-grid { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(0, 1.1fr); gap: 24px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+    .panel-body { padding: 24px; }
+    .panel h2 { font-size: 1.35rem; letter-spacing: -.02em; }
+    .panel-sub { margin-top: 6px; color: var(--muted); font-size: .9rem; }
+    .segmented {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+      background: rgba(0,0,0,.28); border-radius: 10px; border: 1px solid var(--line);
+    }
+    .segmented button {
+      padding: 10px 12px; border: 0; border-radius: 8px; background: transparent;
+      color: var(--muted); font-weight: 600;
+    }
+    .segmented button[aria-selected="true"] { background: #fff; color: #111; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .label { display: block; font-size: .8125rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .input {
+      width: 100%; padding: 11px 12px; border: 1px solid rgba(255,255,255,.24);
+      border-radius: var(--radius-md); background: rgba(0,0,0,.32); color: var(--ink);
+    }
+    .input::placeholder { color: #94a3b8; }
+    .input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+    .peer-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; }
+    .peer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md);
+      background: rgba(0,0,0,.22);
+    }
+    .peer-row .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .peer-thumb {
+      width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--brand-deep);
+      display: grid; place-items: center; flex: 0 0 auto; color: #ecfeff;
+    }
+    .peer-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .peer-state { font-size: .75rem; color: var(--muted); }
+    .peer-state.is-on { color: var(--brand); }
     .notice {
-      padding: 12px 14px; border-radius: var(--radius-md); font-size: 0.9375rem; border: 1px solid transparent;
+      padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--line);
+      font-size: .9rem;
     }
-    .notice-info { background: #eff6ff; color: #1e3a8a; border-color: #bfdbfe; }
-    .notice-warn { background: var(--warn-soft); color: #92400e; border-color: #fde68a; }
-    .notice-danger { background: var(--danger-soft); color: #991b1b; border-color: #fecaca; }
-    .notice-ok { background: #ecfdf5; color: #166534; border-color: #bbf7d0; }
+    .notice-info { background: rgba(30,58,138,.34); color: #dbeafe; border-color: rgba(147,197,253,.32); }
+    .notice-warn { background: rgba(120,53,15,.4); color: #fde68a; border-color: rgba(253,230,138,.3); }
+    .notice-danger { background: rgba(127,29,29,.55); color: #fecaca; border-color: rgba(248,113,113,.35); }
+    .notice-ok { background: rgba(6,78,59,.45); color: #a7f3d0; border-color: rgba(110,231,183,.3); }
 
     .remote-banner {
-      display: none; position: sticky; top: 0; z-index: 20; margin-bottom: 16px;
-      padding: 14px 16px; border-radius: var(--radius-md); background: #991b1b; color: #fff;
-      font-weight: 600;
+      display: none; margin: 0 40px 20px; padding: 14px 16px; border-radius: var(--radius-md);
+      background: #7f1d1d; color: #fff; font-weight: 600;
     }
     .remote-banner.active { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .remote-banner small { display: block; font-weight: 400; opacity: 0.92; margin-top: 2px; }
-
+    .remote-banner small { display: block; font-weight: 400; opacity: .92; margin-top: 2px; }
     .viewer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-    .viewer-head p { margin-top: 4px; }
     .screen {
-      width: 100%; aspect-ratio: 16 / 10; background: #0f172a; border-radius: var(--radius-lg);
-      border: 1px solid #1e293b; overflow: hidden; display: grid; place-items: center; position: relative;
+      width: 100%; aspect-ratio: 16 / 10; background: #0b0b0d; border: 1px solid var(--line);
+      border-radius: var(--radius-lg); overflow: hidden; display: grid; place-items: center;
     }
-    .screen video, .screen img { width: 100%; height: 100%; object-fit: contain; background: #000; }
-    .screen-empty { text-align: center; padding: 24px; color: #cbd5e1; max-width: 34rem; }
+    .screen img { width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .screen-empty { text-align: center; padding: 24px; color: var(--muted); max-width: 34rem; }
     .screen-empty strong { display: block; color: #f8fafc; font-size: 1rem; margin-bottom: 6px; font-family: "Bricolage Grotesque", Inter, sans-serif; }
     .meta-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
-    @media (max-width: 640px) { .meta-grid { grid-template-columns: 1fr; } }
-    .meta {
-      padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-alt);
-    }
-    .meta .k { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .meta .v { margin-top: 4px; font-weight: 600; font-size: 0.9375rem; word-break: break-word; }
-
-    .log {
-      margin-top: 20px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
-    }
-    .log-head { padding: 12px 14px; background: var(--surface-alt); font-size: 0.875rem; font-weight: 600; border-bottom: 1px solid var(--line); }
-    .log-body { max-height: 180px; overflow: auto; padding: 12px 14px; font-size: 0.8125rem; color: var(--muted); }
-    .log-body p { padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+    .meta { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.24); }
+    .meta .k { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .meta .v { margin-top: 4px; font-weight: 600; font-size: .9375rem; word-break: break-word; }
+    .log { margin-top: 20px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+    .log-head { padding: 12px 14px; background: rgba(0,0,0,.28); font-size: .875rem; font-weight: 600; border-bottom: 1px solid var(--line); }
+    .log-body { max-height: 180px; overflow: auto; padding: 12px 14px; font-size: .8125rem; color: var(--muted); }
+    .log-body p { padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.12); }
     .log-body p:last-child { border-bottom: 0; }
-    footer { margin-top: 24px; padding: 8px 4px; color: var(--muted); font-size: 0.875rem; }
+    footer { margin-top: auto; padding: 18px 40px 24px; color: var(--muted); font-size: .8125rem; border-top: 1px solid var(--line); }
     .hidden { display: none !important; }
+
+    @media (max-width: 1040px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
+      .control-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .metric:nth-child(2) { border-right: 0; }
+      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 760px) {
+      .app { flex-direction: column; }
+      .sidebar {
+        width: 100%; height: auto; position: static; flex-direction: row;
+        padding: 10px 14px; gap: 14px; border-right: 0; border-bottom: 1px solid #383838;
+      }
+      .side-logo { width: 30px; height: 30px; flex: 0 0 auto; }
+      .side-icons { flex-direction: row; flex: 1; justify-content: space-around; gap: 4px; }
+      .side-bottom { flex-direction: row; margin-top: 0; gap: 4px; }
+      .side-btn { width: 34px; height: 34px; }
+      .topbar { padding: 18px 20px; }
+      main { padding: 0 20px 24px; }
+      .hero { padding: 32px 0 28px; }
+      .panel-body { padding: 18px; }
+      .remote-banner { margin: 0 20px 16px; }
+      footer { padding: 16px 20px 20px; }
+    }
+    @media (max-width: 420px) {
+      .brand-sub { display: none; }
+      .hero h1 { font-size: 2rem; }
+      .btn-row .btn { min-width: 0; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      .metric { border-right: 0; border-bottom: 1px solid var(--line); }
+      .metric:last-child { border-bottom: 0; }
+    }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">LW</div>
-        <div>
-          <div class="brand-name">LATTI Web</div>
-          <div class="brand-sub">Room session untuk monitor dan remote berbasis web</div>
-        </div>
-      </div>
-      <div class="status-pill" aria-live="polite">
-        <span id="connDot" class="dot"></span>
-        <span id="connText">Belum terhubung</span>
-      </div>
-    </header>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 14v5h14v-5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+  </svg>
 
-    <div id="remoteBanner" class="remote-banner" role="status" aria-live="assertive">
-      <div>
-        HP Anda sedang di-remote dan dikontrol
-        <small>Pemilik room sedang memantau atau mengirim kontrol. Anda bisa keluar dari room kapan saja.</small>
+  <div class="app">
+    <nav class="sidebar" aria-label="Navigasi sesi">
+      <a class="side-logo" href="#" aria-label="LATCHI Web, kembali ke atas">LH</a>
+      <div class="side-icons">
+        <button class="side-btn is-active" type="button" data-goto="panelHost" aria-label="Buat room"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></button>
+        <button class="side-btn" type="button" data-goto="panelDevice" aria-label="Masuk room"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        <button class="side-btn" type="button" data-goto="screenWrap" aria-label="Monitor layar"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></button>
+        <button class="side-btn" id="sideShare" type="button" aria-label="Bagikan layar"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg></button>
+        <button class="side-btn" type="button" data-goto="logBody" aria-label="Log sesi"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></button>
       </div>
-      <button id="leaveFromBanner" class="btn btn-secondary" type="button">Keluar</button>
-    </div>
+      <div class="side-bottom">
+        <button class="side-btn" type="button" data-goto="connText" aria-label="Status koneksi"><svg class="icon" aria-hidden="true"><use href="#i-wifi"></use></svg></button>
+        <button class="side-btn" id="sideLeave" type="button" aria-label="Keluar room"><svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg></button>
+      </div>
+    </nav>
 
-    <main>
-      <section class="panel" aria-labelledby="controlTitle">
-        <div class="panel-body stack">
+    <div class="workspace">
+      <div class="surface">
+        <div id="remoteBanner" class="remote-banner" role="status" aria-live="assertive">
           <div>
-            <h1 id="controlTitle" class="display" style="font-size:1.75rem;">Sesi Room</h1>
-            <p class="muted" style="margin-top:8px;">Buat room sebagai pemilik, atau masuk sebagai perangkat dengan kode/QR.</p>
+            HP Anda sedang di-remote dan dikontrol
+            <small>Pemilik room sedang memantau atau mengirim kontrol. Anda bisa keluar dari room kapan saja.</small>
           </div>
+          <button id="leaveFromBanner" class="btn btn-secondary" type="button">Keluar</button>
+        </div>
 
-          <div class="segmented" role="tablist" aria-label="Mode">
-            <button id="tabHost" role="tab" aria-selected="true" aria-controls="panelHost" type="button">Pemilik Room</button>
-            <button id="tabDevice" role="tab" aria-selected="false" aria-controls="panelDevice" type="button">Masuk Room</button>
+        <header class="topbar">
+          <div class="brand">
+            <div>
+              <div class="brand-name">LATCHI Web</div>
+              <div class="brand-sub">Room session untuk monitor dan remote berbasis web</div>
+            </div>
           </div>
+          <div class="top-actions">
+            <div class="status-pill" aria-live="polite">
+              <span id="connDot" class="dot"></span>
+              <span id="connText">Belum terhubung</span>
+            </div>
+            <button id="headerCopy" class="icon-btn" type="button" aria-label="Salin tautan room">
+              <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>
+            </button>
+          </div>
+        </header>
 
-          <div id="panelHost" role="tabpanel" aria-labelledby="tabHost" class="stack">
-            <button id="createRoomBtn" class="btn btn-primary" type="button">Buat Room Baru</button>
-            <div id="hostRoomInfo" class="hidden stack">
+        <main>
+          <section class="hero" aria-labelledby="controlTitle">
+            <div class="hero-copy">
+              <p class="eyebrow">Room session</p>
+              <h1 id="controlTitle" class="display">Pantau perangkat<br>dari browser.</h1>
+              <p class="hero-sub">Buat room, bagikan QR, lalu pantau layar yang dibagikan. Perangkat yang bergabung melihat notifikasi jelas saat remote aktif.</p>
+              <div class="hero-actions">
+                <button id="createRoomBtn" class="btn btn-light" type="button">Buat Room Baru</button>
+                <button id="heroJoin" class="text-link" type="button">Masuk dengan kode →</button>
+              </div>
+            </div>
+
+            <div id="hostRoomInfo" class="hero-side stack hidden">
               <div>
-                <div class="label">Kode Room</div>
+                <div class="label">Kode room aktif</div>
                 <div id="roomCodeText" class="room-code">------</div>
               </div>
               <div class="qr-wrap">
-                <img id="qrImage" alt="QR kode room" width="220" height="220">
+                <img id="qrImage" alt="QR kode room" width="180" height="180">
               </div>
-              <p class="hint">Bagikan QR atau kode ini. Orang yang masuk bisa scan QR atau ketik kode.</p>
+              <p class="hint">Bagikan QR atau kode ini. Perangkat bisa scan QR atau mengetik kode room.</p>
               <div class="btn-row">
                 <button id="copyCodeBtn" class="btn btn-secondary" type="button">Salin Kode</button>
-                <button id="copyLinkBtn" class="btn btn-secondary" type="button">Salin Link</button>
+                <button id="copyLinkBtn" class="btn btn-secondary" type="button">Salin Tautan</button>
               </div>
             </div>
+          </section>
+
+          <section class="metrics" aria-label="Status sesi">
+            <div class="metric"><span class="k">Room</span><strong id="statRoom">-</strong></div>
+            <div class="metric"><span class="k">Perangkat</span><strong id="statPeers">0</strong></div>
+            <div class="metric"><span class="k">Remote</span><strong id="statRemote">Mati</strong></div>
+            <div class="metric"><span class="k">Koneksi</span><strong id="statConn">Offline</strong></div>
+          </section>
+
+          <div class="control-grid">
+            <section class="panel" aria-label="Kontrol room">
+              <div class="panel-body stack">
+                <div>
+                  <h2>Sesi room</h2>
+                  <p class="panel-sub">Buat room sebagai pemilik, atau masuk sebagai perangkat.</p>
+                </div>
+
+                <div class="segmented" role="tablist" aria-label="Mode">
+                  <button id="tabHost" role="tab" aria-selected="true" aria-controls="panelHost" type="button">Pemilik Room</button>
+                  <button id="tabDevice" role="tab" aria-selected="false" aria-controls="panelDevice" type="button">Masuk Room</button>
+                </div>
+
+                <div id="panelHost" role="tabpanel" aria-labelledby="tabHost" class="stack">
+                  <p class="hint">Gunakan tombol <strong>Buat Room Baru</strong> di atas untuk memulai sesi. QR dan kode room akan muncul di sebelah kanan.</p>
+                </div>
+
+                <div id="panelDevice" role="tabpanel" aria-labelledby="tabDevice" class="stack hidden">
+                  <div>
+                    <label class="label" for="joinCodeInput">Kode Room</label>
+                    <input id="joinCodeInput" class="input" inputmode="text" autocomplete="off" maxlength="12" placeholder="Contoh: ABC123" aria-describedby="notice">
+                  </div>
+                  <div class="btn-row">
+                    <button id="joinBtn" class="btn btn-light" type="button">Masuk Room</button>
+                    <button id="scanBtn" class="btn btn-secondary" type="button">Scan QR</button>
+                  </div>
+                  <div id="scanArea" class="hidden stack">
+                    <video id="scanVideo" autoplay playsinline muted></video>
+                    <p class="hint">Arahkan kamera ke QR room. Jika browser tidak mendukung scan, gunakan input kode.</p>
+                    <button id="stopScanBtn" class="btn btn-secondary" type="button">Hentikan Scan</button>
+                  </div>
+                </div>
+
+                <div id="notice" class="notice notice-info" role="status" aria-live="polite">Siap. Buat room atau masukkan kode room.</div>
+
+                <div id="deviceControls" class="hidden stack">
+                  <button id="shareScreenBtn" class="btn btn-light" type="button">Bagikan Layar</button>
+                  <button id="stopShareBtn" class="btn btn-secondary hidden" type="button">Hentikan Bagikan Layar</button>
+                  <button id="leaveBtn" class="btn btn-danger" type="button">Keluar Room</button>
+                </div>
+
+                <div id="hostControls" class="hidden stack">
+                  <div>
+                    <div class="label">Perangkat dalam room</div>
+                    <div id="peerList" class="peer-list" aria-live="polite"></div>
+                  </div>
+                  <div>
+                    <label class="label" for="targetSelect">Perangkat target</label>
+                    <select id="targetSelect" class="input"></select>
+                  </div>
+                  <div class="btn-row">
+                    <button id="remoteOnBtn" class="btn btn-light" type="button">Aktifkan Remote</button>
+                    <button id="remoteOffBtn" class="btn btn-secondary" type="button">Matikan Remote</button>
+                  </div>
+                  <button id="closeRoomBtn" class="btn btn-danger" type="button">Tutup Room</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="viewTitle">
+              <div class="panel-body">
+                <div class="viewer-head">
+                  <div>
+                    <h2 id="viewTitle" class="display">Monitor</h2>
+                    <p class="panel-sub">Pemilik melihat layar yang dibagikan perangkat. Perangkat melihat notifikasi saat remote aktif.</p>
+                  </div>
+                </div>
+                <div class="screen" id="screenWrap">
+                  <div id="screenEmpty" class="screen-empty">
+                    <strong>Belum ada tampilan</strong>
+                    <span>Perangkat yang masuk perlu membagikan layar. Pemilik room dapat mengaktifkan status remote setelah perangkat terhubung.</span>
+                  </div>
+                  <img id="remoteFrame" alt="Tampilan layar perangkat" class="hidden">
+                </div>
+                <div class="meta-grid" aria-label="Status sesi">
+                  <div class="meta"><div class="k">Peran</div><div id="metaRole" class="v">-</div></div>
+                  <div class="meta"><div class="k">Room</div><div id="metaRoom" class="v">-</div></div>
+                  <div class="meta"><div class="k">Status remote</div><div id="metaRemote" class="v">Tidak aktif</div></div>
+                </div>
+                <div class="log">
+                  <div class="log-head">Log sesi</div>
+                  <div id="logBody" class="log-body" aria-live="polite"></div>
+                </div>
+              </div>
+            </section>
           </div>
+        </main>
 
-          <div id="panelDevice" role="tabpanel" aria-labelledby="tabDevice" class="stack hidden">
-            <div>
-              <label class="label" for="joinCodeInput">Kode Room</label>
-              <input id="joinCodeInput" class="input" inputmode="text" autocomplete="off" maxlength="12" placeholder="Contoh: ABC123">
-            </div>
-            <div class="btn-row">
-              <button id="joinBtn" class="btn btn-primary" type="button">Masuk Room</button>
-              <button id="scanBtn" class="btn btn-secondary" type="button">Scan QR</button>
-            </div>
-            <div id="scanArea" class="hidden stack">
-              <video id="scanVideo" autoplay playsinline muted style="width:100%;border-radius:12px;border:1px solid var(--line);background:#000;aspect-ratio:4/3;object-fit:cover;"></video>
-              <p class="hint">Arahkan kamera ke QR room. Jika browser tidak mendukung scan, gunakan input kode.</p>
-              <button id="stopScanBtn" class="btn btn-secondary" type="button">Hentikan Scan</button>
-            </div>
-          </div>
-
-          <div id="notice" class="notice notice-info" role="status" aria-live="polite">Siap. Buat room atau masukkan kode room.</div>
-
-          <div id="deviceControls" class="hidden stack">
-            <button id="shareScreenBtn" class="btn btn-primary" type="button">Bagikan Layar</button>
-            <button id="stopShareBtn" class="btn btn-secondary hidden" type="button">Hentikan Bagikan Layar</button>
-            <button id="leaveBtn" class="btn btn-danger" type="button">Keluar Room</button>
-          </div>
-
-          <div id="hostControls" class="hidden stack">
-            <div>
-              <label class="label" for="targetSelect">Perangkat target</label>
-              <select id="targetSelect" class="input"></select>
-            </div>
-            <div class="btn-row">
-              <button id="remoteOnBtn" class="btn btn-primary" type="button">Aktifkan Remote</button>
-              <button id="remoteOffBtn" class="btn btn-secondary" type="button">Matikan Remote</button>
-            </div>
-            <button id="closeRoomBtn" class="btn btn-danger" type="button">Tutup Room</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="viewTitle">
-        <div class="panel-body">
-          <div class="viewer-head">
-            <div>
-              <h2 id="viewTitle" class="display" style="font-size:1.5rem;">Monitor</h2>
-              <p class="muted">Pemilik room melihat layar perangkat yang dibagikan. Perangkat melihat notifikasi saat remote aktif.</p>
-            </div>
-          </div>
-
-          <div class="screen" id="screenWrap">
-            <div id="screenEmpty" class="screen-empty">
-              <strong>Belum ada tampilan</strong>
-              <span>Perangkat yang masuk perlu membagikan layar. Pemilik room dapat mengaktifkan status remote setelah perangkat terhubung.</span>
-            </div>
-            <img id="remoteFrame" alt="Tampilan layar perangkat" class="hidden">
-          </div>
-
-          <div class="meta-grid" aria-label="Status sesi">
-            <div class="meta"><div class="k">Peran</div><div id="metaRole" class="v">-</div></div>
-            <div class="meta"><div class="k">Room</div><div id="metaRoom" class="v">-</div></div>
-            <div class="meta"><div class="k">Status remote</div><div id="metaRemote" class="v">Tidak aktif</div></div>
-          </div>
-
-          <div class="log">
-            <div class="log-head">Log sesi</div>
-            <div id="logBody" class="log-body" aria-live="polite"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      LATTI Web berjalan lewat browser. Remote kontrol OS Android penuh butuh agen perangkat; versi web ini fokus pada room, QR/kode, monitor layar yang dibagikan, dan notifikasi remote.
-    </footer>
+        <footer>
+          LATCHI Web berjalan lewat browser. Remote kontrol OS Android penuh butuh agen perangkat; versi web ini fokus pada room, QR/kode, monitor layar yang dibagikan, dan notifikasi remote.
+        </footer>
+      </div>
+    </div>
   </div>
+
+  <script>
+    (() => {
+      document.querySelectorAll('[data-goto]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.goto);
+          if (!target) return;
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          if (target.focus) target.setAttribute('tabindex', '-1'), target.focus({ preventScroll: true });
+        });
+      });
+      const trigger = (id) => document.getElementById(id)?.click();
+      document.getElementById('heroJoin')?.addEventListener('click', () => trigger('tabDevice'));
+      document.getElementById('headerCopy')?.addEventListener('click', () => trigger('copyLinkBtn'));
+      document.getElementById('sideShare')?.addEventListener('click', () => trigger('shareScreenBtn'));
+      document.getElementById('sideLeave')?.addEventListener('click', () => {
+        const btn = document.getElementById('leaveBtn');
+        const hostBtn = document.getElementById('closeRoomBtn');
+        if (btn && !btn.classList.contains('hidden')) btn.click();
+        else if (hostBtn && !hostBtn.classList.contains('hidden')) hostBtn.click();
+      });
+
+      const syncMetrics = () => {
+        const set = (id, value) => {
+          const el = document.getElementById(id);
+          if (el && el.textContent !== value) el.textContent = value;
+        };
+        set('statRoom', document.getElementById('metaRoom')?.textContent || '-');
+        set('statPeers', String(document.getElementById('peerList')?.children.length || 0));
+        set('statRemote', document.getElementById('metaRemote')?.textContent || 'Mati');
+        set('statConn', document.getElementById('connText')?.textContent || 'Offline');
+      };
+      const observer = new MutationObserver(syncMetrics);
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      syncMetrics();
+    })();
+  </script>
 
   <script>
     (() => {

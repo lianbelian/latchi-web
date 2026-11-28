@@ -1,4 +1,4 @@
-# LATTI Web
+# LATCHI Web
 
 Web room session untuk monitor dan berbagi layar lewat browser. Pivot dari LATCHI desktop karena masalah koneksi perangkat.
 
