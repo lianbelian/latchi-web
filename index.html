@@ -498,15 +498,43 @@
         else if (hostBtn && !hostBtn.classList.contains('hidden')) hostBtn.click();
       });
 
+      const renderPeerList = () => {
+        const list = document.getElementById('peerList');
+        const select = document.getElementById('targetSelect');
+        if (!list || !select) return;
+        const options = Array.from(select.options || []).filter((option) => option.value);
+        const signature = options.map((option) => `${option.value}:${option.textContent}`).join('|');
+        if (list.dataset.signature === signature) return;
+        list.dataset.signature = signature;
+        list.innerHTML = '';
+        for (const option of options) {
+          const remote = option.textContent.includes('remote aktif');
+          const row = document.createElement('div');
+          row.className = 'peer-row';
+          row.innerHTML = `
+            <span class="who">
+              <span class="peer-thumb" aria-hidden="true">
+                <svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg>
+              </span>
+              <span>
+                <span class="peer-name">${option.textContent.replace(' — remote aktif', '')}</span>
+                <span class="peer-state ${remote ? 'is-on' : ''}">${remote ? 'Remote aktif' : 'Standby'}</span>
+              </span>
+            </span>`;
+          list.appendChild(row);
+        }
+      };
+
       const syncMetrics = () => {
         const set = (id, value) => {
           const el = document.getElementById(id);
           if (el && el.textContent !== value) el.textContent = value;
         };
+        renderPeerList();
         set('statRoom', document.getElementById('metaRoom')?.textContent || '-');
         set('statPeers', String(document.getElementById('peerList')?.children.length || 0));
-        set('statRemote', document.getElementById('metaRemote')?.textContent || 'Mati');
-        set('statConn', document.getElementById('connText')?.textContent || 'Offline');
+        set('statRemote', document.getElementById('metaRemote')?.textContent || 'Tidak aktif');
+        set('statConn', document.getElementById('connText')?.textContent || 'Belum terhubung');
       };
       const observer = new MutationObserver(syncMetrics);
       observer.observe(document.body, { childList: true, subtree: true, characterData: true });

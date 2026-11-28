@@ -26,7 +26,21 @@ npm install
 npm start
 ```
 
-Buka `http://localhost:3000`.
+Buka `http://localhost:3000` untuk akses di komputer yang sama.
+
+## Akses dari HP, laptop, dan PC lain
+
+Server lokal (`localhost`) tidak bisa dibuka dari perangkat lain. Untuk mencoba dari mana saja tanpa akun/kartu kredit, jalankan tunnel HTTPS publik:
+
+```powershell
+.\start-public.ps1
+```
+
+Script itu menyalakan server Node dan Cloudflare Tunnel, lalu mencetak URL `https://<nama>.trycloudflare.com`. Bagikan URL tersebut ke HP/laptop/PC lain. QR yang dibuat di dalam aplikasi otomatis memakai URL publik itu, bukan `localhost`.
+
+URL publik aktif saat tunnel berjalan: `https://everyday-also-san-joyce.trycloudflare.com`
+
+Tunnel quick bawaan Cloudflare bersifat sementara: alamat berubah setiap dijalankan ulang dan berhenti saat script/proses dimatikan. Untuk alamat permanen, pakai Render seperti di bagian berikut.
 
 ## Test
 
