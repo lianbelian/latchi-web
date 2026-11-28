@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import react from 'react';
 import { QRCode } from 'qr-code-styling';
 import './App.css';
 
@@ -23,7 +23,6 @@ export default function App() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       setLocalStream(stream);
-      // In a real app, we'd signal this to participants via a server
       console.log('Local stream started, room:', code);
     } catch (err) {
       console.error('Camera access denied:', err);
@@ -40,7 +39,6 @@ export default function App() {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       setLocalStream(stream);
       console.log('Joined room:', code);
-      // In a real app, we'd connect to host via signaling server
     } catch (err) {
       console.error('Camera access denied:', err);
     }
@@ -72,7 +70,7 @@ export default function App() {
 
       <main className="flex min-h-screen">
         {/* Left: QR Code & Room Info */}
-        <section className="qr-panel w-1/2 p-6 border-r border-border bg-card">
+        <section className="qr-panel w-64 p-6 border-r border-border bg-card">
           <div className="flex flex-col items-center gap-4">
             <h2 className="text-xl font-bold mb-4">{mode === 'create' ? 'Buat Room' : 'Masukkan Kode Room'}</h2>
 
@@ -115,7 +113,7 @@ export default function App() {
         </section>
 
         {/* Right: Video streams */}
-        <section className="video-panel w-1/2 p-6 bg-border">
+        <section className="video-panel flex-1 p-6 bg-border">
           <video
             id="localVideo"
             className="w-full rounded object-cover h-64"

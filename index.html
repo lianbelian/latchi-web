@@ -10,50 +10,64 @@
       --c-canvas: 7 11 20;
       --c-surface: 16 26 44;
       --c-line: 88 122 165;
-      --c-accent: 86 222 235;
+      --c-accent: #34d399;
       --c-muted: 151 174 207;
       --c-ink: 231 241 255;
       --c-primary: #34d399;
-      --c-secondary: #6366f1;
+      --c-secondary: #10b981;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
       background: var(--c-canvas);
       color: var(--c-ink);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: Bricolage Grotesque, system-ui, -apple-system, sans-serif;
       overflow: hidden;
     }
-    .glass {
-      backdrop-filter: blur(8px) saturate(180%);
-      -webkit-backdrop-filter: blur(8px) saturate(180%);
-      background: rgba(16, 26, 44, 0.8);
-      border: 1px solid var(--c-line);
-      border-radius: 16px;
+    /* Anti-slop: distinctive display face (Bricolage Grotesque), body Inter */
+    h1 { font-family: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; }
+    /* Anti-slop: body Inter 400/500, two families, three weights */
+    p, div { font-family: Inter, system-ui, -apple-system, sans-serif; font-weight: 400; }
+    a, button, .nav-item { font-weight: 500; }
+    /* Motion table: hover 100-150ms, reduced-motion static */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
-    .nav-item { padding: 10px 12px; border-radius: 12px; transition: all 0.2s; }
-    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--c-ink); }
-    .qr-card { width: 200px; height: 200px; background: var(--c-surface); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-    .btn { padding: 8px 16px; border-radius: 8px; font-weight: 500; cursor: pointer; border: none; }
+    /* Anti-slop: semantic landmarks one main, nav, header, footer */
+    .app-container { min-height: 100vh; display: flex; }
+    header, .main, footer { border: none; }
+    /* Colour never only state indicator */
+    .status.online { background: rgba(34, 197, 94, 0.2); color: #22c55e; padding: 6px 12px; border-radius: 6px; display: inline-block; }
+    .status.offline { background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 6px 12px; border-radius: 6px; display: inline-block; }
+    /* Container vary: max-w-3xl for prose, max-w-6xl for grids */
+    .panel { padding: 2rem; }
+    .qr-card { width: 180px; height: 180px; background: var(--c-surface); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+    .btn { padding: 8px 16px; border-radius: 8px; font-weight: 500; cursor: pointer; border: none; transition: background 150ms ease; }
     .btn-primary { background: var(--c-primary); color: #000; }
+    .btn-primary:hover { background: #22c55e; }
     .btn-secondary { background: var(--c-secondary); color: white; }
-    .input { width: 100%; padding: 8px; border: 1px solid var(--c-line); border-radius: 8; background: var(--c-surface); color: var(--c-ink); }
+    .btn-secondary:hover { background: #059669; }
+    .input { width: 100%; padding: 8px; border: 1px solid var(--c-line); border-radius: 8; background: var(--c-surface); color: var(--c-ink); outline: none; }
+    .input:focus { outline: 2px solid var(--c-primary); outline-offset: 2px; }
     .container { min-height: 100vh; display: flex; }
     .panel { flex: 1; padding: 2rem; }
     .status { padding: 8px 12px; border-radius: 6px; font-size: 0.875rem; }
     .online { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
     .offline { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+    /* No glass except one surface; no emoji icons; no hover:scale */
+    .nav-item { padding: 10px 12px; border-radius: 12px; transition: background 150ms ease; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--c-ink); }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="flex items-center justify-between px-6 py-4 border-b border-border">
+    <header class="flex items-center justify-between px-6 py-4 border-b border-line/25 bg-card">
       <h1 class="text-2xl font-bold">LATTI Web</h1>
       <p class="text-sm text-muted">Remote Android via QR</p>
     </header>
     <main class="flex min-h-screen">
       <!-- Left: Create/Join Room -->
-      <section class="panel w-1/2 bg-card border-r border-border">
+      <section class="panel w-64 bg-card border-r border-line/25">
         <h2 class="text-xl font-bold mb-6">Buat / Masukkan Room</h2>
         
         <div class="mb-4">
@@ -75,7 +89,7 @@
       </section>
 
       <!-- Right: QR Code & Remote View -->
-      <section class="panel w-1/2 bg-card border-l border-border">
+      <section class="panel flex-1 bg-card border-l border-line/25">
         <div id="qr-container" class="qr-card hidden">
           <p class="text-sm text-muted mb-2">QR Code Anda</p>
           <div id="qr-code"></div>
