@@ -40,11 +40,8 @@ npm test
 - Untuk server WebSocket gratis, opsi yang biasa dicoba: Render free web service, Glitch, atau Railway trial/plan tertentu. Ketersediaan/kebijakan kartu kredit bisa berubah; cek syarat saat daftar.
 - Paling pasti tanpa CC: jalankan lokal/VPS sendiri, atau pakai GitHub Pages hanya untuk demo statis (tanpa room realtime).
 
-## Push ke GitHub
+## Repo
 
-Repo lokal sudah bisa di-commit. Untuk push, tambahkan remote:
+Source ada di https://github.com/lianbelian/lattis-web (branch `main`).
 
-```bash
-git remote add origin https://github.com/<user>/<repo>.git
-git push -u origin main
-```
+Roadmap yang belum selesai: autentikasi room, jembatan agen/ADB untuk kontrol OS Android, dan deploy ke host Node gratis.
